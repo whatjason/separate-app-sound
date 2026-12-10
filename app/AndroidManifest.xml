@@ -37,6 +37,32 @@
             </intent-filter>
         </activity>
 
+        <!-- Long-pressing the Quick Settings tile opens this (QS_TILE_PREFERENCES). -->
+        <activity
+            android:name=".VolumePanelActivity"
+            android:exported="true"
+            android:theme="@style/VolumePanel"
+            android:showWhenLocked="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!-- Quick Settings tile: tap turns routing on or off. -->
+        <service
+            android:name=".SpeakerTileService"
+            android:exported="true"
+            android:label="Speaker apps"
+            android:icon="@drawable/ic_tile_speaker"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- After a reboot or update, and when Wireless debugging is switched on, these wake the
              app in the background so Shizuku hands it its binder and routing comes back. -->
         <receiver

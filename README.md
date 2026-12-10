@@ -45,5 +45,9 @@ The scripts use the single phone connected over USB (`adb-target.ps1`).
 - Shizuku from Google Play, paired with Wireless debugging. Give Separate App Sound access in
   Shizuku, and turn on HyperOS **Autostart** for Separate App Sound.
 
+The **Speaker apps** Quick Settings tile turns routing on or off. A long-press opens a small
+phone-speaker volume panel (it also works on the lock screen). While the panel is open, the
+volume buttons change the speaker instead of Bluetooth.
+
 After each reboot, turn on Wireless debugging and start Shizuku. The app wakes itself and
 restores routing. Wireless debugging can be turned off again once Shizuku is running.

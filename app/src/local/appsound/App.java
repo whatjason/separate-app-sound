@@ -12,6 +12,7 @@ public class App extends Application {
         // Created here, not in the activity, so that when Shizuku starts and hands this app its
         // binder (through ShizukuProvider, without any UI), routing is re-applied on its own.
         controller = new RouterController(this);
+        controller.addListener(SpeakerTileService::refresh);
         controller.start();
         ReconnectJobService.ensureAdbWifiTrigger(this);
     }
