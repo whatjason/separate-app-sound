@@ -59,6 +59,31 @@ public final class Main {
                 return;
             }
 
+            case "shizuku-clients": {
+                // Debug aid: the installed-package scan Shizuku's server does (as shell) to find
+                // its client apps: packages requesting its API_V23 permission.
+                Object pm = Class.forName("android.content.pm.IPackageManager$Stub").getMethod("asInterface", android.os.IBinder.class)
+                        .invoke(null, Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "package"));
+                long flags = android.content.pm.PackageManager.GET_PERMISSIONS | android.content.pm.PackageManager.GET_META_DATA;
+                Object slice = pm.getClass().getMethod("getInstalledPackages", long.class, int.class).invoke(pm, flags, 0);
+                @SuppressWarnings("unchecked")
+                java.util.List<android.content.pm.PackageInfo> pkgs =
+                        (java.util.List<android.content.pm.PackageInfo>) slice.getClass().getMethod("getList").invoke(slice);
+                System.out.println("Installed packages seen as shell: " + pkgs.size());
+                for (android.content.pm.PackageInfo pi : pkgs) {
+                    boolean requests = pi.requestedPermissions != null
+                            && java.util.Arrays.asList(pi.requestedPermissions).contains("moe.shizuku.manager.permission.API_V23");
+                    boolean meta = pi.applicationInfo != null && pi.applicationInfo.metaData != null
+                            && pi.applicationInfo.metaData.getBoolean("moe.shizuku.client.V3_SUPPORT", false);
+                    if (requests || meta || pi.packageName.contains("appsound") || pi.packageName.contains("shizuku")) {
+                        System.out.println("  " + pi.packageName + " requestsApiV23=" + requests + " v3Meta=" + meta
+                                + " requested=" + (pi.requestedPermissions == null ? "null" : java.util.Arrays.toString(pi.requestedPermissions)));
+                    }
+                }
+                System.exit(0);
+                return;
+            }
+
             case "volume": {
                 if (args.length < 2) throw new IllegalArgumentException("usage: volume speaker|bt [percent]");
                 AudioDeviceInfo device = AudioRouting.pickDevice(outputs, args[1]);
