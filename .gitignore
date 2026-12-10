@@ -1,0 +1,5 @@
+# Build output (build.ps1 -> out\cli, build-app.ps1 -> out\app)
+out/
+
+# Shizuku .aar files are kept; build-app.ps1 unpacks them into these folders
+app/libs/shizuku/*/
