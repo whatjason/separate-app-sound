@@ -55,7 +55,7 @@ Invoke-Tool 'aapt2 link' {
 # 3. Java -> classes
 $sources = @(Get-ChildItem "$root\src", "$root\app\src", "$out\gen" -Recurse -Filter *.java | ForEach-Object { $_.FullName })
 $classpath = (@($androidJar) + $libJars) -join ';'
-Invoke-Tool 'javac' { & javac --release 11 -encoding UTF-8 -nowarn -classpath $classpath -d "$out\classes" $sources }
+Invoke-Tool 'javac' { & javac --release 11 -encoding UTF-8 -nowarn -sourcepath "$root\stubs" -implicit:none -classpath $classpath -d "$out\classes" $sources }
 
 # 4. Classes + library jars -> classes.dex
 $classFiles = @(Get-ChildItem "$out\classes" -Recurse -Filter *.class | ForEach-Object { $_.FullName })

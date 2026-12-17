@@ -20,6 +20,8 @@ import java.util.List;
  *   router.Main speaker|bt <uid> [<uid> ...]
  *   router.Main volume speaker|bt [percent]
  *   router.Main methods [name filter]
+ *   router.Main class <framework class name>
+ *   router.Main shizuku-clients
  */
 public final class Main {
 
@@ -55,6 +57,16 @@ public final class Main {
                 for (Method m : Class.forName("android.media.IAudioService").getMethods()) {
                     if (m.getName().toLowerCase().contains(filter)) System.out.println("  " + AudioRouting.signature(m));
                 }
+                System.exit(0);
+                return;
+            }
+
+            case "class": {
+                // Debug aid: list a framework class's declared constructors and methods.
+                Class<?> c = Class.forName(args[1]);
+                System.out.println(c + " extends " + c.getSuperclass() + " modifiers=" + java.lang.reflect.Modifier.toString(c.getModifiers()));
+                for (java.lang.reflect.Constructor<?> k : c.getDeclaredConstructors()) System.out.println("  " + k);
+                for (Method m : c.getDeclaredMethods()) System.out.println("  " + m);
                 System.exit(0);
                 return;
             }
@@ -118,8 +130,20 @@ public final class Main {
         String regId = AudioRouting.register(audioService, policy);
         System.out.println("REGISTERED policy id=" + regId);
 
-        Runtime.getRuntime().addShutdownHook(new Thread(
-                () -> System.out.println(AudioRouting.unregister(audioService, policy))));
+        // Keep the routed apps and the rest from pausing each other (see FocusManager).
+        FocusManager focus = new FocusManager(audioService, null);
+        try {
+            focus.setSpeakerUids(uids);
+            focus.start();
+            System.out.println("Focus manager registered");
+        } catch (Throwable t) {
+            System.out.println("Focus manager didn't start, apps may pause each other: " + AudioRouting.unwrap(t));
+        }
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            focus.stop();
+            System.out.println(AudioRouting.unregister(audioService, policy));
+        }));
         System.out.println("Routing active. Kill this process to restore normal routing.");
         Looper.loop();
     }

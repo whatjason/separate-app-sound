@@ -8,6 +8,12 @@ points at the built-in speaker. That needs the `MODIFY_AUDIO_ROUTING` permission
 shell user (uid 2000) holds, so the routing code always runs as shell: either from a PC over
 adb, or on the phone through [Shizuku](https://shizuku.rikka.app/).
 
+While routing is on, the router is also Android's audio focus policy (`src/router/FocusManager.java`):
+apps on the phone speaker and apps on Bluetooth don't pause each other, but apps on the same
+output still do, and calls, alarms and the assistant still pause everything. When routing goes
+off, Android's own focus handling takes over again. The focus API is `@SystemApi`, so the build
+compiles against small stubs in `stubs/` that are never packaged.
+
 On MediaTek phones (tested on a Xiaomi 17T Pro) Android routes correctly, but the audio driver
 merges both outputs back onto the speaker while Bluetooth offload is on. Snapdragon keeps them
 apart.
@@ -41,7 +47,6 @@ The scripts use the single phone connected over USB (`adb-target.ps1`).
 ## Phone setup
 
 - Developer options: USB debugging, **USB debugging (Security settings)**, **Install via USB**.
-- `settings put system multi_audio_focus_enabled 1`, then reboot, so apps don't pause each other.
 - Shizuku from Google Play, paired with Wireless debugging. Give Separate App Sound access in
   Shizuku, and turn on HyperOS **Autostart** for Separate App Sound.
 

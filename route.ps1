@@ -7,7 +7,7 @@
 #   .\route.ps1 volume speaker        (show the speaker's music volume)
 #   .\route.ps1 volume speaker 70     (set it to 70%; Bluetooth volume is untouched)
 param(
-    [Parameter(Mandatory, Position = 0)][ValidateSet('devices', 'start', 'stop', 'status', 'focus-on', 'focus-off', 'volume')][string]$Action,
+    [Parameter(Mandatory, Position = 0)][ValidateSet('devices', 'start', 'stop', 'status', 'volume')][string]$Action,
     [Parameter(Position = 1)][ValidateSet('speaker', 'bt')][string]$Target,
     [Parameter(Position = 2, ValueFromRemainingArguments)][string[]]$Packages
 )
@@ -31,11 +31,8 @@ switch ($Action) {
         if (-not $Target) { throw 'usage: route.ps1 volume speaker|bt [percent]' }
         & adb shell "$classpath app_process /system/bin router.Main volume $Target $($Packages -join ' ')" | Select-Object -Skip 1
     }
-    # The live AudioService call is broken for shell on the Android 17 beta (SecurityException while it
-    # persists the setting), so write the setting directly; AudioService reads it at boot.
-    'focus-on' { & adb shell settings put system multi_audio_focus_enabled 1; Write-Output 'Saved. Takes effect after a reboot.' }
-    'focus-off' { & adb shell settings put system multi_audio_focus_enabled 0; Write-Output 'Saved. Takes effect after a reboot.' }
     'stop' {
+        # AudioService drops the router's routing and focus policies when its process dies.
         & adb shell 'kill -9 $(pidof approuter) 2>/dev/null; sleep 1; pidof approuter || echo stopped'
     }
     'status' {

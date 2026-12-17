@@ -128,6 +128,9 @@ public final class AudioRouting {
         Method registerMethod = findRegisterMethod();
         Class<?>[] types = registerMethod.getParameterTypes();
         Object[] argv = new Object[types.length];
+        // The boolean parameters, in order, as AudioManager.registerAudioPolicy fills them.
+        String[] flagGetters = {"hasFocusListener", "isFocusPolicy", "isTestFocusPolicy", "isVolumeController"};
+        int flagIndex = 0;
         for (int i = 0; i < types.length; i++) {
             String n = types[i].getName();
             if (n.equals("android.media.audiopolicy.AudioPolicyConfig")) {
@@ -135,7 +138,17 @@ public final class AudioRouting {
             } else if (n.equals("android.media.audiopolicy.IAudioPolicyCallback")) {
                 argv[i] = call(policy, "cb");
             } else if (types[i] == boolean.class) {
-                argv[i] = false; // focus listener / focus policy / test / volume controller
+                String getter = flagIndex < flagGetters.length ? flagGetters[flagIndex] : null;
+                flagIndex++;
+                Object flag = false;
+                if (getter != null) {
+                    try {
+                        flag = call(policy, getter);
+                    } catch (NoSuchMethodException ignored) {
+                        // not on this release
+                    }
+                }
+                argv[i] = flag;
             } else if (n.equals("android.media.projection.IMediaProjection")) {
                 argv[i] = null;
             } else if (n.equals("android.content.AttributionSourceState")) {
@@ -190,6 +203,23 @@ public final class AudioRouting {
             // older releases
         }
         return asBuilderC.getMethod("build").invoke(b);
+    }
+
+    // ---- multi audio focus ---------------------------------------------------------------
+    // Earlier versions turned on Android's global multi audio focus so routed and other apps
+    // wouldn't pause each other, but that applies to every app all the time, and AudioService
+    // refuses to switch it live for anyone but the system. FocusManager does the job instead,
+    // only while routing is on.
+
+    /** Keeps the saved setting off (read at boot), so apps pause each other normally. */
+    public static void persistMultiAudioFocusOff() {
+        try {
+            Runtime.getRuntime()
+                    .exec(new String[] {"settings", "put", "system", "multi_audio_focus_enabled", "0"})
+                    .waitFor();
+        } catch (Exception ignored) {
+            // best effort
+        }
     }
 
     // ---- per-device volume ---------------------------------------------------------------

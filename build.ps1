@@ -12,7 +12,7 @@ Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$out\classes" | Out-Null
 
 $sources = @(Get-ChildItem "$root\src" -Recurse -Filter *.java | ForEach-Object { $_.FullName })
-& javac --release 11 -encoding UTF-8 -classpath $androidJar.FullName -d "$out\classes" $sources
+& javac --release 11 -encoding UTF-8 -sourcepath "$root\stubs" -implicit:none -classpath $androidJar.FullName -d "$out\classes" $sources
 if ($LASTEXITCODE -ne 0) { throw "javac failed" }
 
 $classes = @(Get-ChildItem "$out\classes" -Recurse -Filter *.class | ForEach-Object { $_.FullName })
