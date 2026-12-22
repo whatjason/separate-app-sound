@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\adb-target.ps1"
 $root = $PSScriptRoot
-$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
 $androidJar = Get-ChildItem "$sdk\platforms\*\android.jar" | Sort-Object FullName | Select-Object -Last 1
 $d8 = Get-ChildItem "$sdk\build-tools\*\d8.bat" | Sort-Object FullName | Select-Object -Last 1
 if (-not $androidJar -or -not $d8) { throw "Android SDK platform or build-tools not found under $sdk" }

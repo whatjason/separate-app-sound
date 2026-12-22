@@ -3,3 +3,8 @@ out/
 
 # Shizuku .aar files are kept; build-app.ps1 unpacks them into these folders
 app/libs/shizuku/*/
+
+# Signing keys never belong in the repo
+*.keystore
+*.jks
+release-password.txt

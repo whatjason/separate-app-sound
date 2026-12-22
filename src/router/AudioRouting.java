@@ -205,23 +205,6 @@ public final class AudioRouting {
         return asBuilderC.getMethod("build").invoke(b);
     }
 
-    // ---- multi audio focus ---------------------------------------------------------------
-    // Earlier versions turned on Android's global multi audio focus so routed and other apps
-    // wouldn't pause each other, but that applies to every app all the time, and AudioService
-    // refuses to switch it live for anyone but the system. FocusManager does the job instead,
-    // only while routing is on.
-
-    /** Keeps the saved setting off (read at boot), so apps pause each other normally. */
-    public static void persistMultiAudioFocusOff() {
-        try {
-            Runtime.getRuntime()
-                    .exec(new String[] {"settings", "put", "system", "multi_audio_focus_enabled", "0"})
-                    .waitFor();
-        } catch (Exception ignored) {
-            // best effort
-        }
-    }
-
     // ---- per-device volume ---------------------------------------------------------------
     // Music volume is stored per output device, and the volume keys only move the one for the
     // device music currently follows (Bluetooth when connected). These read and set another

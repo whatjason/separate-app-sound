@@ -32,9 +32,6 @@ public class RouterService extends IRouterService.Stub {
 
     public RouterService() {
         policyThread.start();
-        // Earlier versions switched Android's global multi audio focus on for good. The focus
-        // manager replaces it, so keep the saved setting off (it takes effect at the next boot).
-        AudioRouting.persistMultiAudioFocusOff();
     }
 
     private Object audio() throws Exception {
