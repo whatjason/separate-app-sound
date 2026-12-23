@@ -19,7 +19,7 @@ manufacturer's audio driver decides whether two outputs can really play differen
 
 | Phone | Chip | Android | Result |
 | --- | --- | --- | --- |
-| Xiaomi 18 Pro Max | Snapdragon | 17 (HyperOS) | Works |
+| Xiaomi 18 Pro Max | Snapdragon | 17 (HyperOS) | The split works, but on HyperOS 4.0.8.0 starting one app pauses the other (see [Problems](#problems)) |
 | Xiaomi 17T Pro | MediaTek | 17 beta (HyperOS) | Doesn't work: with Bluetooth audio offload on, both apps come out of the phone speaker |
 
 These are the only phones tested so far. If you try another one, please open an issue saying
@@ -53,6 +53,9 @@ reconnect in the background. Other brands may have similar battery or background
   see the table above. The app can't fix that.
 - **"Authorized 0 applications" in Shizuku.** Shizuku can show this even when access was given. If
   Separate App Sound says it's connected or shows how many apps are on the speaker, it's fine.
+- **On HyperOS, starting one app pauses the other.** Seen on HyperOS 4.0.8.0. The system's media
+  controls pause the first app directly because they wrongly think the phone is casting. The app
+  can't block that, and there's no confirmed workaround yet.
 - **An app keeps playing over another one.** This can happen if Shizuku stops while something is
   playing. Pause and play the app again.
 
