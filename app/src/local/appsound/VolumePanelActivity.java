@@ -2,14 +2,11 @@ package local.appsound;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -41,23 +38,17 @@ public class VolumePanelActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(dp(24), dp(20), dp(24), dp(16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.argb(235, 40, 44, 110));
-        bg.setCornerRadius(dp(32));
-        card.setBackground(bg);
+        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setBackground(Ui.shape(this, getColor(R.color.card), 28, 28));
 
-        TextView title = new TextView(this);
+        TextView title = Ui.text(this, 17, R.color.text, true);
         title.setText("Phone speaker");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER);
         card.addView(title);
 
-        percent = new TextView(this);
-        percent.setTextColor(Color.argb(200, 255, 255, 255));
-        percent.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        percent = Ui.text(this, 14, R.color.text_secondary, false);
         percent.setPadding(0, dp(2), 0, dp(14));
+        percent.setGravity(Gravity.CENTER);
         card.addView(percent);
 
         slider = new VerticalSlider(this);
@@ -65,35 +56,34 @@ public class VolumePanelActivity extends Activity {
             percent.setText(value + "%");
             if (fromUser) controller.setSpeakerVolume(value);
         });
-        card.addView(slider, new LinearLayout.LayoutParams(dp(96), dp(260)));
+        card.addView(slider, new LinearLayout.LayoutParams(dp(88), dp(240)));
 
-        status = new TextView(this);
-        status.setTextColor(Color.argb(200, 255, 255, 255));
-        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(0, dp(12), 0, 0);
-        card.addView(status, new LinearLayout.LayoutParams(dp(200), ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        routingSwitch = new Switch(this);
-        routingSwitch.setText("Routing");
-        routingSwitch.setTextColor(Color.WHITE);
-        routingSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        routingSwitch.setPadding(0, dp(8), 0, 0);
-        routingSwitch.setOnCheckedChangeListener((b, checked) -> {
-            if (b.isPressed()) controller.setEnabled(checked);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(18), dp(4), dp(14));
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.setPadding(0, 0, dp(12), 0);
+        TextView label = Ui.text(this, 16, R.color.text, true);
+        label.setText("Separate sound");
+        text.addView(label);
+        status = Ui.text(this, 13, R.color.text_secondary, false);
+        text.addView(status);
+        row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        routingSwitch = Ui.switchView(this);
+        row.addView(routingSwitch);
+        row.setOnClickListener(v -> {
+            controller.setEnabled(!controller.isEnabled());
+            render();
         });
-        card.addView(routingSwitch, new LinearLayout.LayoutParams(dp(200), ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(row, new LinearLayout.LayoutParams(dp(232), ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView openApp = new TextView(this);
-        openApp.setText("Choose apps…");
-        openApp.setTextColor(Color.rgb(170, 190, 255));
-        openApp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        openApp.setPadding(dp(12), dp(12), dp(12), dp(4));
+        Button openApp = Ui.button(this, "Choose apps", false);
         openApp.setOnClickListener(v -> {
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             finish();
         });
-        card.addView(openApp);
+        card.addView(openApp, new LinearLayout.LayoutParams(dp(232), dp(46)));
 
         return card;
     }
@@ -129,9 +119,9 @@ public class VolumePanelActivity extends Activity {
         routingSwitch.setChecked(controller.isEnabled());
         int apps = controller.speakerPackages().size();
         if (!connected) {
-            status.setText("Waiting for Shizuku. Start it to change the volume.");
+            status.setText("Waiting for Shizuku");
         } else if (!controller.isEnabled()) {
-            status.setText("Routing is off");
+            status.setText("Off");
         } else if (apps == 0) {
             status.setText("No apps ticked");
         } else {
@@ -151,6 +141,6 @@ public class VolumePanelActivity extends Activity {
     }
 
     private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        return Ui.dp(this, value);
     }
 }

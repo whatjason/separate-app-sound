@@ -2,7 +2,6 @@ package local.appsound;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -27,6 +26,8 @@ public class VerticalSlider extends View {
     private final RectF bounds = new RectF();
     private final Path clip = new Path();
     private final Drawable icon;
+    private final int iconOnTrack;
+    private final int iconOnFill;
     private int value;
     private OnChangeListener listener;
     private float downY;
@@ -34,10 +35,11 @@ public class VerticalSlider extends View {
 
     public VerticalSlider(Context context) {
         super(context);
-        trackPaint.setColor(Color.argb(60, 255, 255, 255));
-        fillPaint.setColor(Color.argb(235, 238, 240, 255));
+        trackPaint.setColor(context.getColor(R.color.control_track));
+        fillPaint.setColor(context.getColor(R.color.accent));
         icon = context.getDrawable(R.drawable.ic_tile_speaker).mutate();
-        icon.setTint(Color.rgb(64, 80, 230));
+        iconOnTrack = context.getColor(R.color.text_secondary);
+        iconOnFill = context.getColor(R.color.on_accent);
         setFocusable(true);
         setContentDescription("Phone speaker volume");
     }
@@ -78,7 +80,17 @@ public class VerticalSlider extends View {
         int bottom = (int) (h - w * 0.3f);
         icon.setAlpha(isEnabled() ? 255 : 110);
         icon.setBounds(left, bottom - size, left + size, bottom);
+        // The fill's edge can cross the icon, so each part gets the colour that shows up on it.
+        drawIcon(canvas, 0, top, iconOnTrack);
+        drawIcon(canvas, top, h, iconOnFill);
+    }
+
+    private void drawIcon(Canvas canvas, float top, float bottom, int color) {
+        canvas.save();
+        canvas.clipRect(0, top, getWidth(), bottom);
+        icon.setTint(color);
         icon.draw(canvas);
+        canvas.restore();
     }
 
     @Override

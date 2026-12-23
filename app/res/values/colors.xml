@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light theme, after HyperOS: grey page, white cards, one blue accent. Dark: values-night. -->
+<resources>
+    <color name="page">#FFF7F7F7</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="text">#FF000000</color>
+    <color name="text_secondary">#99000000</color>
+    <!-- For fills; accent_text is a little darker so small text stays readable. -->
+    <color name="accent">#FF3482FF</color>
+    <color name="accent_text">#FF0D68EB</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="control_track">#FFE6E6E6</color>
+    <color name="check_off">#FFC2C2C2</color>
+    <color name="field">#FFEBEBEB</color>
+    <color name="pressed">#14000000</color>
+</resources>
