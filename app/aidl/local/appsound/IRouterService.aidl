@@ -18,4 +18,8 @@ interface IRouterService {
     String setSpeakerVolume(int percent) = 4;
 
     int getUid() = 5;
+
+    // Force-stops HyperOS's cast service once, so its media controls forget the output they
+    // mistake for a cast session. Returns null on success, otherwise an error message.
+    String resetXiaomiCast() = 6;
 }

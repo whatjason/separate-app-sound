@@ -10,13 +10,15 @@
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Package visibility: list launchable apps, and see whether Shizuku is installed. -->
+    <!-- Package visibility: list launchable apps, and see whether Shizuku and Xiaomi's
+         cast service are installed. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.milink.service" />
     </queries>
 
     <application

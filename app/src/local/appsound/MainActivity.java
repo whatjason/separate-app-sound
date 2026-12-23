@@ -1,6 +1,7 @@
 package local.appsound;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -25,6 +26,7 @@ import android.widget.ListView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,6 +46,7 @@ public class MainActivity extends Activity {
     private Switch enabledSwitch;
     private TextView volumeLabel;
     private SeekBar volumeBar;
+    private Button castFixButton;
     private final AppAdapter adapter = new AppAdapter();
 
     private final Runnable render = this::render;
@@ -131,6 +134,12 @@ public class MainActivity extends Activity {
         });
         root.addView(volumeBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        castFixButton = new Button(this);
+        castFixButton.setText("Fix apps pausing each other");
+        castFixButton.setOnClickListener(v -> confirmCastFix());
+        root.addView(castFixButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         EditText search = new EditText(this);
         search.setHint("Search apps");
@@ -252,6 +261,27 @@ public class MainActivity extends Activity {
         volumeBar.setEnabled(connected && vol >= 0);
         if (vol >= 0 && !volumeBar.isPressed()) volumeBar.setProgress(vol);
         volumeLabel.setText(volumeText(connected ? vol : -1));
+
+        castFixButton.setVisibility(controller.canResetXiaomiCast() ? View.VISIBLE : View.GONE);
+    }
+
+    private void confirmCastFix() {
+        new AlertDialog.Builder(this)
+                .setTitle("Fix apps pausing each other")
+                .setMessage("HyperOS can start pausing one app when another plays, after you open the list of "
+                        + "speakers and TVs in Control Center.\n\nThis restarts Xiaomi's cast service to clear "
+                        + "that. Whatever is playing may pause once, and casting or links to other Xiaomi devices "
+                        + "may drop for a moment.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Fix it", (d, w) -> {
+                    castFixButton.setEnabled(false);
+                    controller.resetXiaomiCast(error -> {
+                        castFixButton.setEnabled(true);
+                        Toast.makeText(this, error == null ? "Done. Press play in your apps again." : error,
+                                Toast.LENGTH_LONG).show();
+                    });
+                })
+                .show();
     }
 
     private void openShizuku() {

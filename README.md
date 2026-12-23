@@ -19,7 +19,7 @@ manufacturer's audio driver decides whether two outputs can really play differen
 
 | Phone | Chip | Android | Result |
 | --- | --- | --- | --- |
-| Xiaomi 18 Pro Max | Snapdragon | 17 (HyperOS) | Works, but on HyperOS 4.0.8.0 opening Control Center's audio output list makes the apps pause each other until a restart (see [Problems](#problems)) |
+| Xiaomi 18 Pro Max | Snapdragon | 17 (HyperOS) | Works, but on HyperOS 4.0.8.0 opening Control Center's audio output list makes the apps pause each other until you use the app's fix (see [Problems](#problems)) |
 | Xiaomi 17T Pro | MediaTek | 17 beta (HyperOS) | Doesn't work: with Bluetooth audio offload on, both apps come out of the phone speaker |
 
 These are the only phones tested so far. If you try another one, please open an issue saying
@@ -55,9 +55,11 @@ reconnect in the background. Other brands may have similar battery or background
   Separate App Sound says it's connected or shows how many apps are on the speaker, it's fine.
 - **On HyperOS, starting one app pauses the other.** Seen on HyperOS 4.0.8.0 after opening the list
   of speakers and TVs from the media card in Control Center. From then on the system's media
-  controls pause one app whenever the other starts, apparently because they treat the connected
-  Bluetooth speaker as a cast device. The app can't block that. Restarting the phone (then starting
-  Shizuku again) cleared it in our test; avoid opening that list while you use the split.
+  controls pause one app whenever the other starts, apparently because they treat the current audio
+  output as a cast device. Tap **Fix apps pausing each other** in the app, then press play again. It
+  restarts Xiaomi's cast service (`com.milink.service`), so casting and links to other Xiaomi
+  devices may drop for a moment. Restarting the phone also clears it. Opening that list again brings
+  the problem back.
 - **An app keeps playing over another one.** This can happen if Shizuku stops while something is
   playing. Pause and play the app again.
 

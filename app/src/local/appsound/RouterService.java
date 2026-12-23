@@ -5,8 +5,10 @@ import android.os.HandlerThread;
 import android.os.Process;
 import android.util.Log;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import router.AudioRouting;
 import router.FocusManager;
@@ -129,6 +131,30 @@ public class RouterService extends IRouterService.Stub {
             AudioDeviceInfo speaker = AudioRouting.pickDevice(AudioRouting.getOutputDevices(), "speaker");
             AudioRouting.setDeviceMusicVolume(audio(), speaker, percent);
             return null;
+        } catch (Throwable t) {
+            return "Error: " + AudioRouting.unwrap(t);
+        }
+    }
+
+    /**
+     * HyperOS (seen on 4.0.8.0) pauses one app when another starts if its media controls think
+     * something is being cast. After Control Center's output list has been opened, they count the
+     * current local output as a cast device. Force-stopping the cast service makes them drop that
+     * list; Android starts the service again by itself.
+     */
+    @Override
+    public String resetXiaomiCast() {
+        try {
+            java.lang.Process p = new ProcessBuilder(
+                    "/system/bin/am", "force-stop", RouterController.XIAOMI_CAST_PACKAGE)
+                    .redirectErrorStream(true)
+                    .redirectOutput(new File("/dev/null"))
+                    .start();
+            if (!p.waitFor(10, TimeUnit.SECONDS)) {
+                p.destroy();
+                return "Error: the reset timed out";
+            }
+            return p.exitValue() == 0 ? null : "Error: the reset failed (" + p.exitValue() + ")";
         } catch (Throwable t) {
             return "Error: " + AudioRouting.unwrap(t);
         }

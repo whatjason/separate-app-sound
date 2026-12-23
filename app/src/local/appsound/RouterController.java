@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 import rikka.shizuku.Shizuku;
 
@@ -33,6 +34,8 @@ public final class RouterController {
     }
 
     public static final String SHIZUKU_PACKAGE = "moe.shizuku.privileged.api";
+    /** HyperOS's cast and device-linking service. */
+    static final String XIAOMI_CAST_PACKAGE = "com.milink.service";
     private static final int PERMISSION_REQUEST = 1;
     private static final String PREF_ENABLED = "enabled";
     private static final String PREF_PACKAGES = "speaker_packages";
@@ -182,8 +185,12 @@ public final class RouterController {
     }
 
     public boolean isShizukuInstalled() {
+        return isInstalled(SHIZUKU_PACKAGE);
+    }
+
+    private boolean isInstalled(String packageName) {
         try {
-            context.getPackageManager().getPackageInfo(SHIZUKU_PACKAGE, 0);
+            context.getPackageManager().getPackageInfo(packageName, 0);
             return true;
         } catch (PackageManager.NameNotFoundException e) {
             return false;
@@ -246,6 +253,28 @@ public final class RouterController {
                 routingStatus = r;
                 notifyListeners();
             });
+        });
+    }
+
+    /** True when the fix for HyperOS pausing apps applies: routing is running on a Xiaomi phone. */
+    public boolean canResetXiaomiCast() {
+        return state == State.CONNECTED && isEnabled() && !speakerPackages().isEmpty()
+                && isInstalled(XIAOMI_CAST_PACKAGE);
+    }
+
+    /** Runs the fix and passes null, or an error message, to {@code done} on the main thread. */
+    public void resetXiaomiCast(Consumer<String> done) {
+        IRouterService s = service;
+        if (s == null) return;
+        worker.execute(() -> {
+            String result;
+            try {
+                result = s.resetXiaomiCast();
+            } catch (RemoteException e) {
+                result = "Error: lost the connection to the router service";
+            }
+            String r = result;
+            main.post(() -> done.accept(r));
         });
     }
 
